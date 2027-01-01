@@ -96,15 +96,25 @@
   </script>
 
   <style>
-    /* Base lively animated green & soft blush botanical background */
+    /* Aesthetic nature wallpaper with soft frosted sage & blush overlay */
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #F8FBF8 0%, #EAF6ED 28%, #FDF4F7 56%, #EEF8F2 82%, #F9DCE5 100%);
-      background-size: 280% 280%;
-      animation: bgShift 20s ease infinite;
+      background-color: #EEF6F0;
+      background-image:
+        linear-gradient(135deg, rgba(246, 251, 247, 0.74) 0%, rgba(232, 245, 236, 0.62) 48%, rgba(253, 244, 247, 0.72) 100%),
+        url('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1920&q=85');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
       color: #23422E;
       min-height: 100vh;
     }
+
+    /* Journal Paper Background Themes */
+    .jbg-cream { background: #FFFDF7; border-color: #E7DFC8; }
+    .jbg-sage { background: linear-gradient(135deg, #F3F9F4 0%, #E4F2E7 100%); border-color: #CBE6D1; }
+    .jbg-blush { background: linear-gradient(135deg, #FFF7FA 0%, #F9DCE5 100%); border-color: #F4C2D3; }
+    .jbg-starlight { background: linear-gradient(135deg, #F4F6FC 0%, #EDE7F6 100%); border-color: #D5CBEB; }
 
     @keyframes bgShift {
       0% { background-position: 0% 50%; }
@@ -253,6 +263,14 @@
     </div>
   </div>
 
+  <!-- Full-Screen Media Preview Lightbox -->
+  <div id="media-lightbox" class="fixed inset-0 z-[95] hidden flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onclick="closeMediaLightbox()">
+    <button onclick="closeMediaLightbox()" aria-label="Close preview" class="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-sage-700 shadow-lg hover:bg-white transition">
+      <i class="fa-solid fa-xmark text-lg"></i>
+    </button>
+    <div id="lightbox-content" class="max-h-[85vh] max-w-4xl overflow-hidden rounded-2xl bg-black/20 shadow-2xl" onclick="event.stopPropagation()"></div>
+  </div>
+
   <!-- Install on Phone Helper Modal -->
   <div id="install-modal" class="fixed inset-0 z-[85] hidden flex items-center justify-center bg-sage-700/35 p-4 backdrop-blur-sm">
     <div class="glass-card relative w-full max-w-md rounded-3xl border-2 border-blush-200/80 p-6 shadow-2xl">
@@ -389,6 +407,9 @@
         </button>
         <button onclick="openInstallModal()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-sage-100 py-2 text-xs font-semibold text-sage-700 hover:bg-sage-200 transition">
           <i class="fa-solid fa-download"></i> Install on Phone
+        </button>
+        <button onclick="playShiningSound()" class="flex w-full items-center justify-center gap-2 rounded-xl border border-sage-200 bg-white py-2 text-xs font-semibold text-sage-600 hover:bg-sage-50 transition">
+          <i class="fa-solid fa-music text-blush-500"></i> Play Welcome Chime
         </button>
       </div>
     </aside>
@@ -547,6 +568,121 @@
           <div id="habit-list" class="space-y-3"></div>
         </section>
 
+        <!-- ==================== SECTION 2: MY MONEY ==================== -->
+        <section id="tab-money" class="tab-section hidden space-y-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-gold-deep">Wise &amp; Peaceful Planning</p>
+            <h2 class="font-serif text-2xl font-bold text-sage-700 sm:text-3xl">My Money &amp; Budget</h2>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs font-semibold text-sage-500">Balance Available</p>
+              <p id="money-balance" class="mt-1 font-serif text-2xl font-bold gold-text">RM 0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs font-semibold text-sage-500">Total Income / Budget</p>
+              <p id="money-income" class="mt-1 font-serif text-2xl font-bold text-emerald-600">RM 0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs font-semibold text-sage-500">Total Expenses &amp; Bills</p>
+              <p id="money-expense" class="mt-1 font-serif text-2xl font-bold text-blush-600">RM 0.00</p>
+            </div>
+          </div>
+
+          <!-- Add Income / Expense Form -->
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-coins mr-2 text-gold-base"></i>Add Daily Income / Budget or Expense</h3>
+            <form id="tx-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-5">
+              <select id="tx-type" class="rounded-xl border border-silver-300 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-gold-base">
+                <option value="income">+ Income / Budget</option>
+                <option value="expense">− Expense</option>
+              </select>
+              <input type="text" id="tx-title" placeholder="Title (e.g. Salary, Groceries)" required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-gold-base sm:col-span-2" />
+              <input type="number" id="tx-amount" step="0.01" min="0" placeholder="Amount" required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-gold-base" />
+              <input type="date" id="tx-date" class="rounded-xl border border-silver-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gold-base" />
+              <button type="submit" class="gold-gradient rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow hover:brightness-105 transition sm:col-span-5">
+                <i class="fa-solid fa-plus mr-1"></i> Save Record
+              </button>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <!-- Transactions History -->
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-receipt mr-2 text-sage-500"></i>Recent Transactions</h3>
+              <div id="tx-list" class="max-h-72 space-y-2 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Billing Reminders -->
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-bell mr-2 text-blush-500"></i>Billing Reminders</h3>
+              <form id="bill-form" class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <input type="text" id="bill-title" placeholder="Bill (e.g. Wi-Fi)" required class="rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs outline-none focus:border-blush-400" />
+                <input type="number" id="bill-amount" step="0.01" placeholder="Amount" required class="rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs outline-none focus:border-blush-400" />
+                <input type="date" id="bill-due" class="rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs outline-none focus:border-blush-400" />
+                <button type="submit" class="rounded-xl bg-blush-500 px-3 py-2 text-xs font-bold text-white shadow hover:bg-blush-600 transition sm:col-span-3">
+                  <i class="fa-solid fa-plus mr-1"></i> Add Bill Reminder
+                </button>
+              </form>
+              <div id="bill-list" class="max-h-56 space-y-2 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 3: MY PLANNER ==================== -->
+        <section id="tab-planner" class="tab-section hidden space-y-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-gold-deep">Clear Objectives &amp; Gentle Structure</p>
+            <h2 class="font-serif text-2xl font-bold text-sage-700 sm:text-3xl">My Planner &amp; Calendar</h2>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <!-- Mini Interactive Calendar -->
+            <div class="glass-card rounded-2xl p-5 lg:col-span-5">
+              <div class="mb-3 flex items-center justify-between">
+                <button onclick="changeCalMonth(-1)" class="rounded-lg bg-sage-50 px-2.5 py-1 text-xs font-bold text-sage-700 hover:bg-sage-100"><i class="fa-solid fa-chevron-left"></i></button>
+                <h3 id="cal-month-label" class="font-serif text-base font-bold text-sage-700">Month</h3>
+                <button onclick="changeCalMonth(1)" class="rounded-lg bg-sage-50 px-2.5 py-1 text-xs font-bold text-sage-700 hover:bg-sage-100"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-sage-400 mb-1">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+              <p class="mt-3 text-center text-[11px] text-sage-500">Selected: <strong id="selected-cal-date" class="text-blush-600">Today</strong></p>
+            </div>
+
+            <!-- Linked To-Do List with Alarm -->
+            <div class="glass-card rounded-2xl p-5 lg:col-span-7">
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-list-check mr-2 text-gold-base"></i>To-Do List &amp; Alarms</h3>
+              <form id="todo-form" class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-12">
+                <input type="text" id="todo-text" placeholder="Write your task or objective..." required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base sm:col-span-6" />
+                <input type="date" id="todo-date" class="rounded-xl border border-silver-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-gold-base sm:col-span-3" />
+                <input type="time" id="todo-alarm" title="Optional alarm time" class="rounded-xl border border-blush-200 bg-blush-50/50 px-2.5 py-2 text-xs outline-none focus:border-blush-400 sm:col-span-3" />
+                <button type="submit" class="gold-gradient rounded-xl py-2 text-xs font-bold text-white shadow hover:brightness-105 transition sm:col-span-12">
+                  <i class="fa-solid fa-plus mr-1"></i> Add Task (with optional Alarm)
+                </button>
+              </form>
+              <div id="todo-list" class="max-h-72 space-y-2 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 4: MY HABITS ==================== -->
+        <section id="tab-habits" class="tab-section hidden space-y-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-gold-deep">Gentle Consistency</p>
+            <h2 class="font-serif text-2xl font-bold text-sage-700 sm:text-3xl">My Habits</h2>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-sm text-sage-600">Your daily habits are right on your <strong>Home Overview</strong> so you can check them off easily every day!</p>
+            <button onclick="switchTab('home')" class="gold-gradient mt-3 rounded-xl px-4 py-2 text-xs font-bold text-white shadow hover:brightness-105 transition">
+              Go to Daily Habits <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </section>
+
         <!-- ==================== SECTION 5: MY JOURNAL ==================== -->
         <section id="tab-journal" class="tab-section hidden space-y-6">
           <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -571,13 +707,35 @@
           <!-- Journal Pane 1: Blank Journal -->
           <div id="journal-pane-entries" class="journal-pane grid grid-cols-1 gap-6 lg:grid-cols-12">
             <!-- Blank Journal Editor -->
-            <div class="glass-card rounded-2xl p-6 lg:col-span-8">
+            <div id="journal-editor-card" class="glass-card jbg-cream rounded-2xl p-6 lg:col-span-8 transition-all">
               <input type="hidden" id="journal-edit-id" value="" />
               <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <input type="text" id="journal-title" placeholder="Entry title (optional)..." class="w-full bg-transparent font-serif text-xl font-bold text-sage-700 placeholder-sage-400 outline-none" />
                 <span id="journal-timestamp" class="shrink-0 text-xs font-medium text-gold-deep"></span>
               </div>
-              <textarea id="journal-body" rows="11" placeholder="Pour your heart out here... Write freely, reflect, or record your gratitude." class="journal-paper w-full resize-none rounded-xl border border-sage-200 bg-white/70 p-4 text-sm text-sage-700 outline-none focus:border-gold-base"></textarea>
+
+              <!-- Journal Background Theme Picker -->
+              <div class="mb-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-sage-600">
+                <span>Paper:</span>
+                <button type="button" onclick="setJournalBg('jbg-cream')" class="h-5 w-5 rounded-full border-2 border-amber-200 bg-[#FFFDF7] shadow-sm" title="Cream Classic"></button>
+                <button type="button" onclick="setJournalBg('jbg-sage')" class="h-5 w-5 rounded-full border-2 border-sage-300 bg-[#E4F2E7] shadow-sm" title="Sage Meadow"></button>
+                <button type="button" onclick="setJournalBg('jbg-blush')" class="h-5 w-5 rounded-full border-2 border-blush-300 bg-[#F9DCE5] shadow-sm" title="Blush Petal"></button>
+                <button type="button" onclick="setJournalBg('jbg-starlight')" class="h-5 w-5 rounded-full border-2 border-purple-200 bg-[#EDE7F6] shadow-sm" title="Soft Starlight"></button>
+              </div>
+
+              <textarea id="journal-body" rows="9" placeholder="Pour your heart out here... Write freely, reflect, or record your gratitude." class="journal-paper w-full resize-none rounded-xl border border-sage-200 bg-white/65 p-4 text-sm text-sage-700 outline-none focus:border-gold-base"></textarea>
+
+              <!-- Attach Link & Media -->
+              <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input type="url" id="journal-link" placeholder="Optional link (https://...)" class="rounded-xl border border-silver-300 bg-white/85 px-3 py-2 text-xs outline-none focus:border-gold-base" />
+                <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-sage-300 bg-white/75 px-3 py-2 text-xs font-semibold text-sage-700 hover:bg-sage-50 transition">
+                  <i class="fa-solid fa-photo-film text-blush-500"></i>
+                  <span>Attach Photo / Short Video</span>
+                  <input type="file" id="journal-media" accept="image/*,video/*" multiple class="hidden" onchange="previewJournalMedia(event)" />
+                </label>
+              </div>
+              <div id="journal-media-preview" class="mt-2 flex flex-wrap gap-2"></div>
+
               <div class="mt-4 flex flex-wrap items-center justify-end gap-2.5">
                 <button onclick="clearJournalEditor()" class="rounded-xl border border-silver-300 bg-white px-4 py-2 text-sm font-semibold text-sage-600 hover:bg-silver-50 transition">
                   New Blank Page
@@ -878,6 +1036,47 @@
     function closeWelcomeModal() {
       const m = document.getElementById('welcome-modal');
       if (m) m.classList.add('hidden');
+      playShiningSound();
+    }
+
+    /* Shining gentle chime sound via Web Audio API */
+    function playShiningSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + i * 0.12 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.12 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    /* Lightbox preview for Achievement & Journal images/videos */
+    function openMediaLightbox(type, src) {
+      const box = document.getElementById('media-lightbox');
+      const content = document.getElementById('lightbox-content');
+      if (!box || !content) return;
+      content.innerHTML = type === 'video'
+        ? `<video src="${src}" controls autoplay class="max-h-[82vh] max-w-full rounded-2xl"></video>`
+        : `<img src="${src}" alt="Preview" class="max-h-[82vh] max-w-full rounded-2xl object-contain" />`;
+      box.classList.remove('hidden');
+    }
+    function closeMediaLightbox() {
+      const box = document.getElementById('media-lightbox');
+      const content = document.getElementById('lightbox-content');
+      if (box) box.classList.add('hidden');
+      if (content) content.innerHTML = '';
     }
 
     function openInstallModal() {
@@ -990,8 +1189,247 @@
     }
 
     /* =====================================================================
-       MY JOURNAL
+       MY MONEY (Daily Income/Budget, Expenses, Billing Reminders)
        ===================================================================== */
+    function renderMoney() {
+      const income = (state.transactions || []).filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const txExp = (state.transactions || []).filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const billPaid = (state.bills || []).filter(b => b.paid).reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalExp = txExp + billPaid;
+
+      const balEl = document.getElementById('money-balance');
+      if (balEl) balEl.textContent = fmtMoney(income - totalExp);
+      const incEl = document.getElementById('money-income');
+      if (incEl) incEl.textContent = fmtMoney(income);
+      const expEl = document.getElementById('money-expense');
+      if (expEl) expEl.textContent = fmtMoney(totalExp);
+
+      const txListEl = document.getElementById('tx-list');
+      if (txListEl) {
+        txListEl.innerHTML = (state.transactions || []).length
+          ? state.transactions.map(t => `
+              <div class="flex items-center justify-between rounded-xl border border-silver-200 bg-white/85 px-3 py-2 text-xs">
+                <div>
+                  <p class="font-semibold text-sage-700">${escapeHtml(t.title)}</p>
+                  <p class="text-[10px] text-sage-400">${escapeHtml(t.date || '')}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-blush-600'}">${t.type === 'income' ? '+' : '−'} ${fmtMoney(t.amount)}</span>
+                  <button onclick="deleteTx(${t.id})" class="text-silver-400 hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>`).join('')
+          : `<p class="text-xs text-sage-500">No transactions yet. Add your daily budget or expense above!</p>`;
+      }
+
+      const billListEl = document.getElementById('bill-list');
+      if (billListEl) {
+        billListEl.innerHTML = (state.bills || []).length
+          ? state.bills.map(b => `
+              <div class="flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${b.paid ? 'border-sage-200 bg-sage-50/70 opacity-75' : 'border-blush-200 bg-white'}">
+                <div>
+                  <p class="font-semibold ${b.paid ? 'line-through text-sage-500' : 'text-sage-700'}">${escapeHtml(b.title)}</p>
+                  <p class="text-[10px] text-blush-500">Due: ${escapeHtml(b.due || '')} • ${fmtMoney(b.amount)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleBillPaid(${b.id})" class="rounded-lg px-2 py-1 text-[10px] font-bold ${b.paid ? 'bg-sage-200 text-sage-700' : 'bg-blush-500 text-white'}">${b.paid ? 'Paid' : 'Mark Paid'}</button>
+                  <button onclick="deleteBill(${b.id})" class="text-silver-400 hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>`).join('')
+          : `<p class="text-xs text-sage-500">No billing reminders added yet.</p>`;
+      }
+    }
+
+    const txForm = document.getElementById('tx-form');
+    if (txForm) {
+      txForm.addEventListener('submit', e => {
+        e.preventDefault();
+        state.transactions = state.transactions || [];
+        state.transactions.unshift({
+          id: Date.now(),
+          type: document.getElementById('tx-type').value,
+          title: document.getElementById('tx-title').value.trim(),
+          amount: Number(document.getElementById('tx-amount').value || 0),
+          date: document.getElementById('tx-date').value || getTodayISO()
+        });
+        e.target.reset();
+        const txDateEl = document.getElementById('tx-date');
+        if (txDateEl) txDateEl.value = getTodayISO();
+        saveState(); renderMoney(); renderHome();
+        showToast('Saved to My Money!');
+      });
+    }
+    function deleteTx(id) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); renderMoney(); renderHome(); }
+
+    const billForm = document.getElementById('bill-form');
+    if (billForm) {
+      billForm.addEventListener('submit', e => {
+        e.preventDefault();
+        state.bills = state.bills || [];
+        state.bills.unshift({
+          id: Date.now(),
+          title: document.getElementById('bill-title').value.trim(),
+          amount: Number(document.getElementById('bill-amount').value || 0),
+          due: document.getElementById('bill-due').value || getTodayISO(),
+          paid: false
+        });
+        e.target.reset();
+        const billDueEl = document.getElementById('bill-due');
+        if (billDueEl) billDueEl.value = getTodayISO();
+        saveState(); renderMoney(); renderHome();
+        showToast('Bill reminder added!');
+      });
+    }
+    function toggleBillPaid(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (b) { b.paid = !b.paid; saveState(); renderMoney(); renderHome(); }
+    }
+    function deleteBill(id) { state.bills = state.bills.filter(b => b.id !== id); saveState(); renderMoney(); renderHome(); }
+
+    /* =====================================================================
+       MY PLANNER (Calendar linked to To-Do List + Alarm)
+       ===================================================================== */
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = getTodayISO();
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function selectCalDate(iso) {
+      selectedCalDate = iso;
+      const todoDateEl = document.getElementById('todo-date');
+      if (todoDateEl) todoDateEl.value = iso;
+      const lbl = document.getElementById('selected-cal-date');
+      if (lbl) lbl.textContent = iso;
+      renderCalendar();
+      renderTodos();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      const monthLabel = document.getElementById('cal-month-label');
+      if (!grid || !monthLabel) return;
+      monthLabel.textContent = new Date(calYear, calMonth, 1).toLocaleString(undefined, { month: 'long', year: 'numeric' });
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasTodo = (state.todos || []).some(t => t.date === iso && !t.done);
+        const isSel = iso === selectedCalDate;
+        html += `<button onclick="selectCalDate('${iso}')" class="relative flex h-9 items-center justify-center rounded-xl text-xs font-semibold transition ${
+          isSel ? 'bg-blush-200 text-blush-700 border border-blush-400' : 'hover:bg-sage-100 text-sage-700'
+        }">${d}${hasTodo ? '<span class="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-sage-500"></span>' : ''}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderTodos() {
+      const el = document.getElementById('todo-list');
+      if (!el) return;
+      const list = (state.todos || []);
+      if (!list.length) {
+        el.innerHTML = `<p class="text-xs text-sage-500">No tasks yet. Pick a date on the calendar and add your first task!</p>`;
+        return;
+      }
+      el.innerHTML = list.map(t => `
+        <div class="flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${t.done ? 'border-sage-200 bg-sage-50/60 opacity-70' : 'border-silver-200 bg-white'}">
+          <button onclick="toggleTodo(${t.id})" class="flex items-center gap-2 text-left">
+            <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded border ${t.done ? 'bg-sage-500 border-sage-500 text-white' : 'border-sage-300'}">${t.done ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}</span>
+            <div>
+              <p class="font-semibold ${t.done ? 'line-through text-sage-500' : 'text-sage-700'}">${escapeHtml(t.text)}</p>
+              <p class="text-[10px] text-sage-400">${escapeHtml(t.date || '')}${t.alarm ? ` • <span class="text-blush-500 font-semibold"><i class="fa-solid fa-bell mr-0.5"></i>${escapeHtml(t.alarm)}</span>` : ''}</p>
+            </div>
+          </button>
+          <button onclick="deleteTodo(${t.id})" class="text-silver-400 hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+    }
+
+    const todoForm = document.getElementById('todo-form');
+    if (todoForm) {
+      todoForm.addEventListener('submit', e => {
+        e.preventDefault();
+        state.todos = state.todos || [];
+        state.todos.unshift({
+          id: Date.now(),
+          text: document.getElementById('todo-text').value.trim(),
+          date: document.getElementById('todo-date').value || selectedCalDate,
+          alarm: document.getElementById('todo-alarm').value || '',
+          done: false,
+          rung: false
+        });
+        e.target.reset();
+        const todoDateEl = document.getElementById('todo-date');
+        if (todoDateEl) todoDateEl.value = selectedCalDate;
+        saveState(); renderTodos(); renderCalendar(); renderHome();
+        showToast('Task added to Planner!');
+      });
+    }
+    function toggleTodo(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderTodos(); renderCalendar(); renderHome(); }
+    }
+    function deleteTodo(id) { state.todos = state.todos.filter(t => t.id !== id); saveState(); renderTodos(); renderCalendar(); renderHome(); }
+
+    /* Background Alarm Checker (checks every 30s) */
+    setInterval(() => {
+      const now = new Date();
+      const today = getTodayISO();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      let changed = false;
+      (state.todos || []).forEach(t => {
+        if (!t.done && !t.rung && t.date === today && t.alarm === hhmm) {
+          t.rung = true;
+          changed = true;
+          playShiningSound();
+          showToast(`Alarm: ${t.text} ⏰`);
+        }
+      });
+      if (changed) saveState();
+    }, 30000);
+
+    /* =====================================================================
+       MY JOURNAL (with Media, Links & Paper Backgrounds)
+       ===================================================================== */
+    let currentJournalBg = 'jbg-cream';
+    let pendingJournalMedia = [];
+
+    function setJournalBg(bgClass) {
+      currentJournalBg = bgClass;
+      const card = document.getElementById('journal-editor-card');
+      if (!card) return;
+      card.classList.remove('jbg-cream', 'jbg-sage', 'jbg-blush', 'jbg-starlight');
+      card.classList.add(bgClass);
+    }
+
+    function previewJournalMedia(event) {
+      const files = Array.from(event.target.files || []);
+      const previewEl = document.getElementById('journal-media-preview');
+      if (!previewEl) return;
+      files.forEach(file => {
+        const isVideo = file.type.startsWith('video/');
+        const reader = new FileReader();
+        reader.onload = e => {
+          const item = { type: isVideo ? 'video' : 'image', src: e.target.result };
+          pendingJournalMedia.push(item);
+          const wrap = document.createElement('button');
+          wrap.type = 'button';
+          wrap.onclick = () => openMediaLightbox(item.type, item.src);
+          wrap.className = 'relative h-16 w-16 overflow-hidden rounded-xl border border-sage-200 bg-white shadow-sm';
+          wrap.innerHTML = isVideo
+            ? `<video src="${item.src}" class="h-full w-full object-cover" muted></video>`
+            : `<img src="${item.src}" alt="preview" class="h-full w-full object-cover" />`;
+          previewEl.appendChild(wrap);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function renderJournal() {
       document.getElementById('journal-timestamp').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
       const el = document.getElementById('journal-list');
@@ -1007,6 +1445,14 @@
           </div>
           <p class="mt-0.5 text-[10px] text-gold-deep">${escapeHtml(entry.timestamp)}</p>
           <p class="mt-1.5 line-clamp-2 text-xs text-sage-500">${escapeHtml(entry.body)}</p>
+          ${entry.link ? `<a href="${escapeHtml(entry.link)}" target="_blank" onclick="event.stopPropagation()" class="mt-1 inline-block text-[10px] font-semibold text-blush-600 underline truncate max-w-full"><i class="fa-solid fa-link mr-1"></i>${escapeHtml(entry.link)}</a>` : ''}
+          ${(entry.media && entry.media.length) ? `
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              ${entry.media.map(m => m.type === 'video'
+                ? `<video src="${m.src}" onclick="event.stopPropagation(); openMediaLightbox('video', '${m.src}')" class="h-12 w-16 cursor-pointer rounded-lg object-cover border border-sage-200"></video>`
+                : `<img src="${m.src}" onclick="event.stopPropagation(); openMediaLightbox('image', '${m.src}')" class="h-12 w-12 cursor-pointer rounded-lg object-cover border border-sage-200" />`
+              ).join('')}
+            </div>` : ''}
         </div>`).join('');
     }
 
@@ -1014,6 +1460,8 @@
       const idVal = document.getElementById('journal-edit-id').value;
       const title = document.getElementById('journal-title').value.trim();
       const body = document.getElementById('journal-body').value.trim();
+      const linkEl = document.getElementById('journal-link');
+      const link = linkEl ? linkEl.value.trim() : '';
       if (!body) {
         showToast('Please write a few words before saving.');
         return;
@@ -1023,6 +1471,9 @@
         if (existing) {
           existing.title = title || 'Untitled Entry';
           existing.body = body;
+          existing.link = link;
+          existing.bg = currentJournalBg;
+          if (pendingJournalMedia.length) existing.media = [...(existing.media || []), ...pendingJournalMedia];
           existing.timestamp = new Date().toLocaleString();
         }
       } else {
@@ -1030,9 +1481,15 @@
           id: Date.now(),
           title: title || 'Untitled Entry',
           body,
+          link,
+          bg: currentJournalBg,
+          media: [...pendingJournalMedia],
           timestamp: new Date().toLocaleString()
         });
       }
+      pendingJournalMedia = [];
+      const previewEl = document.getElementById('journal-media-preview');
+      if (previewEl) previewEl.innerHTML = '';
       saveState(); renderJournal(); renderHome();
       showToast('Journal entry saved safely.');
     }
@@ -1043,12 +1500,20 @@
       document.getElementById('journal-edit-id').value = entry.id;
       document.getElementById('journal-title').value = entry.title;
       document.getElementById('journal-body').value = entry.body;
+      const linkEl = document.getElementById('journal-link');
+      if (linkEl) linkEl.value = entry.link || '';
+      if (entry.bg) setJournalBg(entry.bg);
     }
 
     function clearJournalEditor() {
       document.getElementById('journal-edit-id').value = '';
       document.getElementById('journal-title').value = '';
       document.getElementById('journal-body').value = '';
+      const linkEl = document.getElementById('journal-link');
+      if (linkEl) linkEl.value = '';
+      pendingJournalMedia = [];
+      const previewEl = document.getElementById('journal-media-preview');
+      if (previewEl) previewEl.innerHTML = '';
     }
 
     function deleteJournalEntry(id) {
@@ -1125,8 +1590,8 @@
           ${(a.media && a.media.length) ? `
             <div class="flex flex-wrap gap-2 pt-1">
               ${a.media.map(m => m.type === 'video'
-                ? `<video src="${m.src}" controls class="h-28 w-40 rounded-xl border border-blush-200 object-cover"></video>`
-                : `<img src="${m.src}" alt="${escapeHtml(a.title)}" class="h-28 w-28 rounded-xl border border-blush-200 object-cover" />`
+                ? `<video src="${m.src}" onclick="openMediaLightbox('video', '${m.src}')" class="h-28 w-40 cursor-pointer rounded-xl border border-blush-200 object-cover hover:opacity-90 transition" title="Click to preview"></video>`
+                : `<img src="${m.src}" onclick="openMediaLightbox('image', '${m.src}')" alt="${escapeHtml(a.title)}" class="h-28 w-28 cursor-pointer rounded-xl border border-blush-200 object-cover hover:opacity-90 transition" title="Click to preview" />`
               ).join('')}
             </div>` : ''}
         </div>`).join('');
@@ -1479,6 +1944,18 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       injectPWAManifest();
+
+      // Wire up Desktop Sidebar & Mobile Bottom Navigation buttons
+      document.querySelectorAll('.nav-btn, .nav-btn-mob').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          if (tab) {
+            switchTab(tab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+
       const today = getTodayISO();
       const txDateEl = document.getElementById('tx-date');
       if (txDateEl) txDateEl.value = today;
