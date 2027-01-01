@@ -22,7 +22,7 @@
   <!-- Google Fonts: Playfair Display (headings) & Plus Jakarta Sans (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -111,11 +111,11 @@
     }
 
     /* Journal Paper Background Themes */
-    .jbg-cream { background: #FFFDF7; border-color: #E7DFC8; }
-    .jbg-sage { background: linear-gradient(135deg, #F3F9F4 0%, #E4F2E7 100%); border-color: #CBE6D1; }
-    .jbg-blush { background: linear-gradient(135deg, #FFF7FA 0%, #F9DCE5 100%); border-color: #F4C2D3; }
-    .jbg-starlight { background: linear-gradient(135deg, #F4F6FC 0%, #EDE7F6 100%); border-color: #D5CBEB; }
-
+    .glass-card.jbg-cream, .jbg-cream { background: #FFFDF7 !important; border-color: #E7DFC8 !important; }
+    .glass-card.jbg-sage, .jbg-sage { background: linear-gradient(135deg, #F3F9F4 0%, #E4F2E7 100%) !important; border-color: #CBE6D1 !important; }
+    .glass-card.jbg-blush, .jbg-blush { background: linear-gradient(135deg, #FFF7FA 0%, #F9DCE5 100%) !important; border-color: #F4C2D3 !important; }
+    .glass-card.jbg-starlight, .jbg-starlight { background: linear-gradient(135deg, #F4F6FC 0%, #EDE7F6 100%) !important; border-color: #D5CBEB !important; }
+    .jbg-btn-active { ring: 2px; box-shadow: 0 0 0 2px #4E9A68, 0 2px 6px rgba(42,89,58,0.2); transform: scale(1.15); }
     @keyframes bgShift {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
@@ -138,7 +138,6 @@
       background-clip: text;
     }
 
-    /* ... existing code ... -->
     /* Glassmorphic crisp card */
     .glass-card {
       background: rgba(255, 255, 255, 0.89);
@@ -160,6 +159,8 @@
       z-index: 1;
       opacity: 0.72;
       filter: drop-shadow(0 8px 18px rgba(42, 89, 58, 0.12));
+    }
+
     /* Nav active item with soft blush pink highlight */
     .nav-active {
       background: linear-gradient(135deg, #FDE8EF 0%, #F9DCE5 55%, #F4C2D3 100%);
@@ -651,6 +652,10 @@
               </div>
               <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
               <p class="mt-3 text-center text-[11px] text-sage-500">Selected: <strong id="selected-cal-date" class="text-blush-600">Today</strong></p>
+              <div class="mt-2 flex items-center justify-center gap-3 text-[10px] text-sage-500">
+                <span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-sage-500"></span> To-Do</span>
+                <span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-blush-500"></span> Event</span>
+              </div>
             </div>
 
             <!-- Linked To-Do List with Alarm -->
@@ -666,6 +671,21 @@
               </form>
               <div id="todo-list" class="max-h-72 space-y-2 overflow-y-auto pr-1"></div>
             </div>
+          </div>
+
+          <!-- Events & Appointments Section -->
+          <div class="glass-card rounded-2xl border-blush-200/80 p-5">
+            <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-calendar-heart mr-2 text-blush-500"></i>Events &amp; Appointments</h3>
+            <form id="event-form" class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-12">
+              <input type="text" id="appt-title" placeholder="Event title (e.g. Coffee with friend, Meeting)" required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-blush-400 sm:col-span-5" />
+              <input type="date" id="appt-date" class="rounded-xl border border-silver-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-blush-400 sm:col-span-3" />
+              <input type="time" id="appt-time" class="rounded-xl border border-blush-200 bg-blush-50/50 px-2.5 py-2 text-xs outline-none focus:border-blush-400 sm:col-span-2" />
+              <input type="text" id="appt-note" placeholder="Location / note" class="rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs outline-none focus:border-blush-400 sm:col-span-2" />
+              <button type="submit" class="rounded-xl bg-blush-500 py-2 text-xs font-bold text-white shadow hover:bg-blush-600 transition sm:col-span-12">
+                <i class="fa-solid fa-plus mr-1"></i> Add Event to Calendar
+              </button>
+            </form>
+            <div id="event-list" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
           </div>
         </section>
 
@@ -721,6 +741,29 @@
                 <button type="button" onclick="setJournalBg('jbg-sage')" class="h-5 w-5 rounded-full border-2 border-sage-300 bg-[#E4F2E7] shadow-sm" title="Sage Meadow"></button>
                 <button type="button" onclick="setJournalBg('jbg-blush')" class="h-5 w-5 rounded-full border-2 border-blush-300 bg-[#F9DCE5] shadow-sm" title="Blush Petal"></button>
                 <button type="button" onclick="setJournalBg('jbg-starlight')" class="h-5 w-5 rounded-full border-2 border-purple-200 bg-[#EDE7F6] shadow-sm" title="Soft Starlight"></button>
+              </div>
+
+              <!-- Font, Color & Emoticon Toolbar -->
+              <div class="mb-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-sage-200/80 bg-white/75 px-3 py-2 text-[11px] font-semibold text-sage-600">
+                <select id="journal-font-select" onchange="applyJournalStyle()" class="rounded-lg border border-silver-300 bg-white px-2 py-1 text-[11px] font-semibold text-sage-700 outline-none">
+                  <option value="'Plus Jakarta Sans', sans-serif">Clean Sans</option>
+                  <option value="'Playfair Display', Georgia, serif">Elegant Serif</option>
+                  <option value="'Caveat', cursive">Handwriting</option>
+                  <option value="'JetBrains Mono', monospace">Typewriter</option>
+                </select>
+                <div class="flex items-center gap-1.5 border-l border-silver-200 pl-2">
+                  <span>Color:</span>
+                  <input type="color" id="journal-color-picker" value="#23422E" onchange="applyJournalStyle()" class="h-5 w-6 cursor-pointer rounded border-0 bg-transparent p-0" title="Pick text color" />
+                </div>
+                <div class="flex flex-wrap items-center gap-1 border-l border-silver-200 pl-2">
+                  <button type="button" onclick="insertJournalEmoji('🌸')" class="rounded px-1 py-0.5 text-sm hover:bg-blush-50">🌸</button>
+                  <button type="button" onclick="insertJournalEmoji('🌿')" class="rounded px-1 py-0.5 text-sm hover:bg-sage-50">🌿</button>
+                  <button type="button" onclick="insertJournalEmoji('✨')" class="rounded px-1 py-0.5 text-sm hover:bg-amber-50">✨</button>
+                  <button type="button" onclick="insertJournalEmoji('🥹')" class="rounded px-1 py-0.5 text-sm hover:bg-blush-50">🥹</button>
+                  <button type="button" onclick="insertJournalEmoji('🤍')" class="rounded px-1 py-0.5 text-sm hover:bg-sage-50">🤍</button>
+                  <button type="button" onclick="insertJournalEmoji('☀️')" class="rounded px-1 py-0.5 text-sm hover:bg-amber-50">☀️</button>
+                  <button type="button" onclick="insertJournalEmoji('🌙')" class="rounded px-1 py-0.5 text-sm hover:bg-purple-50">🌙</button>
+                </div>
               </div>
 
               <textarea id="journal-body" rows="9" placeholder="Pour your heart out here... Write freely, reflect, or record your gratitude." class="journal-paper w-full resize-none rounded-xl border border-sage-200 bg-white/65 p-4 text-sm text-sage-700 outline-none focus:border-gold-base"></textarea>
@@ -785,21 +828,47 @@
             <div class="glass-card rounded-2xl border-blush-200/80 p-5 sm:p-6">
               <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h3 class="font-serif text-lg font-bold text-sage-700"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-blush-500"></i>Monthly &amp; Year-End Recap</h3>
-                  <p class="text-xs text-sage-500">Generate a pretty keepsake card of your growth and save it straight to your phone gallery.</p>
+                  <h3 class="font-serif text-lg font-bold text-sage-700"><i class="fa-solid fa-film mr-2 text-blush-500"></i>Monthly &amp; Year-End Recap Video</h3>
+                  <p class="text-xs text-sage-500">Edit your recap title, closing note &amp; theme, preview the animated story video, then save it straight to your phone!</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <select id="recap-type" onchange="drawRecapCard()" class="rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-bold text-sage-700 outline-none">
                     <option value="month">Monthly Recap</option>
                     <option value="year">Year-End Recap</option>
                   </select>
-                  <button onclick="downloadRecapCard()" class="gold-gradient rounded-xl px-4 py-2 text-xs font-bold text-white shadow hover:brightness-105 transition">
-                    <i class="fa-solid fa-download mr-1.5"></i> Save to Gallery
+                  <button onclick="downloadRecapCard()" class="rounded-xl border border-sage-300 bg-white px-3.5 py-2 text-xs font-bold text-sage-700 shadow-sm hover:bg-sage-50 transition">
+                    <i class="fa-solid fa-image mr-1"></i> Save Photo
+                  </button>
+                  <button id="recap-video-btn" onclick="recordRecapVideo()" class="gold-gradient rounded-xl px-4 py-2 text-xs font-bold text-white shadow hover:brightness-105 transition">
+                    <i class="fa-solid fa-video mr-1.5"></i> Save Short Video
                   </button>
                 </div>
               </div>
-              <div class="flex justify-center overflow-x-auto rounded-2xl bg-sage-50/70 p-4 border border-sage-200/60">
+
+              <!-- Editable Recap Controls -->
+              <div class="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-sage-200/70 bg-white/70 p-4 sm:grid-cols-3">
+                <div>
+                  <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-sage-500">Custom Title</label>
+                  <input type="text" id="recap-custom-title" placeholder="e.g. My Gentle Growth" oninput="drawRecapCard()" class="w-full rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs outline-none focus:border-blush-400" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-sage-500">Closing Message / Quote</label>
+                  <input type="text" id="recap-custom-quote" placeholder="e.g. Proud of how far I've come." oninput="drawRecapCard()" class="w-full rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs outline-none focus:border-blush-400" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-sage-500">Video Theme</label>
+                  <select id="recap-theme" onchange="drawRecapCard()" class="w-full rounded-xl border border-silver-300 bg-white px-3 py-2 text-xs font-semibold text-sage-700 outline-none focus:border-blush-400">
+                    <option value="botanical">Sage &amp; Blush</option>
+                    <option value="blush">Soft Peony Pink</option>
+                    <option value="forest">Deep Nature Green</option>
+                    <option value="starlight">Lavender Starlight</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center gap-3 overflow-x-auto rounded-2xl bg-sage-50/70 p-4 border border-sage-200/60">
                 <canvas id="recap-canvas" class="max-w-full h-auto rounded-2xl shadow-lg" style="max-height: 540px;"></canvas>
+                <p id="recap-video-status" class="hidden text-xs font-semibold text-blush-600"><i class="fa-solid fa-circle-dot fa-fade mr-1"></i>Recording your 6-second recap video... please wait ✨</p>
               </div>
             </div>
           </div>
@@ -807,117 +876,99 @@
 
         <!-- ==================== SECTION 6: MY FAITH ==================== -->
         <section id="tab-faith" class="tab-section hidden space-y-6">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-gold-deep">Heart, Dua &amp; Light</p>
-            <h2 class="font-serif text-2xl font-bold text-sage-700 sm:text-3xl">My Faith</h2>
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-widest text-gold-deep">Peace for the Heart</p>
+              <h2 class="font-serif text-2xl font-bold text-sage-700 sm:text-3xl">My Faith</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-faithtab="prayers" class="faith-tab-btn rounded-xl bg-sage-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition">
+                <i class="fa-solid fa-hands-praying mr-1"></i> Prayers
+              </button>
+              <button data-faithtab="verses" class="faith-tab-btn rounded-xl border border-silver-200 bg-white px-4 py-2 text-sm font-semibold text-sage-600 hover:bg-sage-50 transition">
+                <i class="fa-solid fa-book-quran mr-1"></i> Verses
+              </button>
+              <button data-faithtab="gratitude" class="faith-tab-btn rounded-xl border border-silver-200 bg-white px-4 py-2 text-sm font-semibold text-sage-600 hover:bg-sage-50 transition">
+                <i class="fa-solid fa-heart mr-1"></i> Gratitude
+              </button>
+            </div>
           </div>
 
-          <!-- Sub-tabs -->
-          <div class="flex flex-wrap gap-2">
-            <button data-faithtab="prayers" class="faith-tab-btn rounded-xl bg-sage-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition">
-              <i class="fa-solid fa-hands-praying mr-1.5"></i> Prayers &amp; Answered
-            </button>
-            <button data-faithtab="quran" class="faith-tab-btn rounded-xl border border-silver-200 bg-white px-4 py-2 text-sm font-semibold text-sage-600 hover:bg-sage-50 transition">
-              <i class="fa-solid fa-book-quran mr-1.5"></i> Al-Quran Verses
-            </button>
-            <button data-faithtab="quotes" class="faith-tab-btn rounded-xl border border-silver-200 bg-white px-4 py-2 text-sm font-semibold text-sage-600 hover:bg-sage-50 transition">
-              <i class="fa-solid fa-sparkles mr-1.5"></i> Quotes &amp; Gratitude
+          <div class="glass-card rounded-2xl border-blush-200/75 bg-gradient-to-r from-sage-50/90 via-white to-blush-50/90 p-5 text-center">
+            <p id="faith-featured-quote" class="font-serif text-lg italic text-sage-700"></p>
+            <p id="faith-featured-author" class="mt-2 text-xs font-semibold uppercase tracking-wider text-blush-600"></p>
+            <button onclick="rotateFaithQuote()" class="mt-3 rounded-xl border border-blush-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-sage-700 hover:bg-blush-50 transition">
+              <i class="fa-solid fa-rotate mr-1 text-blush-500"></i> Another Reminder
             </button>
           </div>
 
-          <!-- Faith Sub-tab: Prayers -->
-          <div id="faith-prayers" class="faith-pane space-y-5">
+          <!-- Faith Pane: Prayers -->
+          <div id="faith-prayers" class="faith-pane grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div class="glass-card rounded-2xl p-5">
-              <form id="prayer-form" class="flex flex-col gap-2.5 sm:flex-row">
-                <input type="text" id="prayer-text" placeholder="Write a prayer request or dua..." required class="flex-1 rounded-xl border border-silver-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-gold-base" />
-                <button type="submit" class="gold-gradient rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow hover:brightness-105 transition">
-                  <i class="fa-solid fa-plus mr-1"></i> Add Prayer
-                </button>
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-seedling mr-2 text-sage-500"></i>Prayer Requests</h3>
+              <form id="prayer-form" class="mb-4 flex flex-col gap-2 sm:flex-row">
+                <input type="text" id="prayer-text" placeholder="Write a du'a or prayer request..." required class="flex-1 rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base" />
+                <button type="submit" class="gold-gradient rounded-xl px-4 py-2 text-xs font-bold text-white shadow hover:brightness-105 transition">Save</button>
               </form>
+              <div id="prayer-requests-list" class="space-y-2.5"></div>
             </div>
-
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <div class="glass-card rounded-2xl p-5">
-                <h3 class="mb-3 font-serif text-lg font-bold text-sage-700"><i class="fa-regular fa-star mr-2 text-sage-500"></i>Prayer Requests</h3>
-                <div id="prayer-requests-list" class="space-y-2.5"></div>
-              </div>
-              <div class="glass-card rounded-2xl border-gold-base/45 bg-gradient-to-br from-white to-gold-light/20 p-5">
-                <h3 class="mb-3 font-serif text-lg font-bold gold-text"><i class="fa-solid fa-sparkles mr-2 text-gold-base"></i>Answered Prayers (Alhamdulillah)</h3>
-                <div id="prayer-answered-list" class="space-y-2.5"></div>
-              </div>
+            <div class="glass-card rounded-2xl border-gold-base/30 p-5">
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700"><i class="fa-solid fa-sparkles mr-2 text-blush-500"></i>Answered Prayers</h3>
+              <div id="prayer-answered-list" class="space-y-2.5"></div>
             </div>
           </div>
 
-          <!-- Faith Sub-tab: Al-Quran Verses -->
-          <div id="faith-quran" class="faith-pane hidden space-y-5">
+          <!-- Faith Pane: Verses -->
+          <div id="faith-verses" class="faith-pane hidden space-y-5">
             <div class="glass-card rounded-2xl p-5">
-              <h3 class="mb-3 font-serif text-base font-bold text-sage-700">Save a Favorite Verse &amp; Reflection</h3>
-              <form id="verse-form" class="space-y-2.5">
-                <textarea id="verse-text" rows="2" placeholder="English translation or verse text..." required class="w-full rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base"></textarea>
-                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <input type="text" id="verse-ref" placeholder="Reference (e.g. Surah Ash-Sharh 94:5)" required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base" />
-                  <input type="text" id="verse-note" placeholder="Personal reflection (optional)" class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base sm:col-span-2" />
-                </div>
-                <button type="submit" class="gold-gradient rounded-xl px-5 py-2 text-sm font-bold text-white shadow hover:brightness-105 transition">
-                  <i class="fa-solid fa-plus mr-1"></i> Save Verse
-                </button>
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700">Save a Favorite Verse</h3>
+              <form id="verse-form" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <textarea id="verse-text" rows="2" placeholder="Verse text..." required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base sm:col-span-2"></textarea>
+                <input type="text" id="verse-ref" placeholder="Reference (e.g. Surah Ash-Sharh 94:6)" required class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base" />
+                <input type="text" id="verse-note" placeholder="Personal reflection (optional)" class="rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base" />
+                <button type="submit" class="gold-gradient rounded-xl px-5 py-2 text-xs font-bold text-white shadow hover:brightness-105 transition sm:col-span-2">Save Verse</button>
               </form>
             </div>
             <div id="verses-list" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
           </div>
 
-          <!-- Faith Sub-tab: Quotes & Gratitude -->
-          <div id="faith-quotes" class="faith-pane hidden space-y-5">
-            <div class="glass-card gold-shimmer rounded-2xl border-gold-base/45 bg-gradient-to-r from-sage-100/80 via-white to-gold-light/30 p-6 text-center">
-              <p class="text-xs font-bold uppercase tracking-widest text-gold-deep">Inspiring Word</p>
-              <p id="faith-featured-quote" class="mt-2 font-serif text-xl italic text-sage-700"></p>
-              <p id="faith-featured-author" class="mt-2 text-xs font-semibold uppercase tracking-wider text-sage-500"></p>
-              <button onclick="rotateFaithQuote()" class="mt-4 rounded-xl border border-gold-base/40 bg-white px-4 py-1.5 text-xs font-semibold text-gold-deep shadow-sm hover:bg-sage-50 transition">
-                <i class="fa-solid fa-rotate mr-1"></i> Inspire Me Again
-              </button>
-            </div>
-
+          <!-- Faith Pane: Gratitude -->
+          <div id="faith-gratitude" class="faith-pane hidden space-y-5">
             <div class="glass-card rounded-2xl p-5">
-              <h3 class="mb-3 font-serif text-base font-bold text-sage-700">Add a Quote or Gratitude Note</h3>
-              <form id="gratitude-form" class="flex flex-col gap-2.5 sm:flex-row">
-                <input type="text" id="gratitude-text" placeholder="Write a favorite quote or something you're grateful for..." required class="flex-1 rounded-xl border border-silver-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-gold-base" />
-                <button type="submit" class="rounded-xl bg-sage-500 px-5 py-2.5 text-sm font-bold text-white shadow hover:bg-sage-600 transition">Save</button>
+              <h3 class="mb-3 font-serif text-base font-bold text-sage-700">Daily Gratitude</h3>
+              <form id="gratitude-form" class="mb-4 flex flex-col gap-2 sm:flex-row">
+                <input type="text" id="gratitude-text" placeholder="What are you thankful for today?" required class="flex-1 rounded-xl border border-silver-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-gold-base" />
+                <button type="submit" class="gold-gradient rounded-xl px-5 py-2 text-xs font-bold text-white shadow hover:brightness-105 transition">Add</button>
               </form>
-              <div id="gratitude-list" class="mt-4 space-y-2.5"></div>
+              <div id="gratitude-list" class="space-y-2"></div>
             </div>
           </div>
         </section>
 
       </div>
     </main>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-gold-base/30 bg-white/95 px-2 py-2 backdrop-blur-lg lg:hidden" id="mobile-nav">
-      <button data-tab="home" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-gold-deep">
-        <i class="fa-solid fa-house text-base"></i><span>Home</span>
-      </button>
-      <button data-tab="money" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500">
-        <i class="fa-solid fa-wallet text-base"></i><span>Money</span>
-      </button>
-      <button data-tab="planner" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500">
-        <i class="fa-solid fa-calendar-days text-base"></i><span>Planner</span>
-      </button>
-      <button data-tab="habits" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500">
-        <i class="fa-solid fa-check-double text-base"></i><span>Habits</span>
-      </button>
-      <button data-tab="journal" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500">
-        <i class="fa-solid fa-book-open text-base"></i><span>Journal</span>
-      </button>
-      <button data-tab="faith" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500">
-        <i class="fa-solid fa-moon text-base"></i><span>Faith</span>
-      </button>
-    </nav>
   </div>
 
+  <!-- Mobile Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-gold-base/20 bg-white/90 px-2 py-2 backdrop-blur-lg lg:hidden">
+    <button data-tab="home" class="nav-btn-mob nav-active-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-bold transition">
+      <i class="fa-solid fa-house text-sm"></i><span>Home</span>
+    </button>
+    <button data-tab="money" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500 transition">
+      <i class="fa-solid fa-wallet text-sm"></i><span>Money</span>
+    </button>
+    <button data-tab="planner" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500 transition">
+      <i class="fa-solid fa-calendar-days text-sm"></i><span>Planner</span>
+    </button>
+    <button data-tab="journal" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500 transition">
+      <i class="fa-solid fa-book-open text-sm"></i><span>Journal</span>
+    </button>
+    <button data-tab="faith" class="nav-btn-mob flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-sage-500 transition">
+      <i class="fa-solid fa-moon text-sm"></i><span>Faith</span>
+    </button>
+  </nav>
+
   <script>
-    /* =====================================================================
-       CORE STATE, QUOTES & HELPERS
-       ===================================================================== */
     const STORAGE_KEY = 'bloom_with_rysha_state_v1';
 
     function getTodayISO() {
@@ -926,6 +977,190 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function getRecapPalette() {
+      const theme = (document.getElementById('recap-theme') || {}).value || 'botanical';
+      const palettes = {
+        botanical: { c1: '#EAF6ED', c2: '#FFFFFF', c3: '#F9DCE5', title: '#2A593A', accent: '#BC6480', border: 'rgba(78,154,104,0.35)' },
+        blush:     { c1: '#FFF5F8', c2: '#FDE8EF', c3: '#F4C2D3', title: '#7A2E4B', accent: '#BC6480', border: 'rgba(217,130,157,0.45)' },
+        forest:    { c1: '#E2F1E6', c2: '#F3F9F4', c3: '#CBE6D1', title: '#1E462C', accent: '#3B7B51', border: 'rgba(42,89,58,0.35)' },
+        starlight: { c1: '#F4F6FC', c2: '#EDE7F6', c3: '#E1D5F2', title: '#3C2F5C', accent: '#7B61A8', border: 'rgba(123,97,168,0.35)' },
+      };
+      return palettes[theme] || palettes.botanical;
+    }
+
+    function drawRecapFrame(progress = 1) {
+      const canvas = document.getElementById('recap-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 720, H = 960;
+      if (canvas.width !== W) canvas.width = W;
+      if (canvas.height !== H) canvas.height = H;
+
+      const pal = getRecapPalette();
+      const typeEl = document.getElementById('recap-type');
+      const isYear = typeEl && typeEl.value === 'year';
+      const now = new Date();
+      const customTitle = (document.getElementById('recap-custom-title') || {}).value?.trim();
+      const customQuote = (document.getElementById('recap-custom-quote') || {}).value?.trim();
+      const subtitle = customTitle || (isYear
+        ? `${now.getFullYear()} Year-End Recap`
+        : `${now.toLocaleString(undefined, { month: 'long', year: 'numeric' })} Recap`);
+      const quoteText = customQuote || '“Every small step bloomed into something beautiful.”';
+
+      // Animated soft background
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal.c1);
+      grad.addColorStop(0.5, pal.c2);
+      grad.addColorStop(1, pal.c3);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gentle floating bokeh sparkles
+      for (let i = 0; i < 12; i++) {
+        const px = ((i * 79 + progress * 40) % (W - 80)) + 40;
+        const py = ((i * 113 + Math.sin(progress * Math.PI * 2 + i) * 30) % (H - 80)) + 40;
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.arc(px, py, 6 + (i % 4) * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Inner border
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      const fadeHeader = Math.min(1, progress * 3);
+      ctx.globalAlpha = fadeHeader;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.accent;
+      ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('BLOOM WITH RYSHA', W / 2, 118);
+
+      ctx.fillStyle = pal.title;
+      ctx.font = 'bold 44px "Playfair Display", Georgia, serif';
+      ctx.fillText(subtitle.slice(0, 28), W / 2, 178);
+      ctx.globalAlpha = 1;
+
+      // Compute stats
+      const journalCount = (state.journal || []).length;
+      const achCount = (state.achievements || []).length;
+      const answeredCount = (state.prayers || []).filter(p => p.answered).length;
+      const habitLogs = (state.habits || []).reduce((acc, h) => acc + Object.values(h.logs || {}).filter(Boolean).length, 0);
+
+      const stats = [
+        { label: 'Habits Completed', val: habitLogs, color: '#4E9A68' },
+        { label: 'Journal Entries', val: journalCount, color: '#3B7B51' },
+        { label: 'Achievements', val: achCount, color: pal.accent },
+        { label: 'Answered Prayers', val: answeredCount, color: '#D9829D' },
+      ];
+
+      const cardW = 280, cardH = 165, gap = 32;
+      const startX = (W - (cardW * 2 + gap)) / 2;
+      const startY = 260;
+
+      stats.forEach((s, idx) => {
+        const appear = Math.max(0, Math.min(1, (progress - 0.12 * idx) * 2.5));
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = startX + col * (cardW + gap);
+        const y = startY + row * (cardH + gap) + (1 - appear) * 28;
+
+        ctx.globalAlpha = appear;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillRect(x, y, cardW, cardH);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, cardW, cardH);
+
+        const shownVal = Math.round(s.val * appear);
+        ctx.fillStyle = s.color;
+        ctx.font = 'bold 58px "Playfair Display", Georgia, serif';
+        ctx.fillText(String(shownVal), x + cardW / 2, y + 88);
+
+        ctx.fillStyle = '#4E6B57';
+        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(s.label, x + cardW / 2, y + 130);
+      });
+
+      const fadeFooter = Math.max(0, Math.min(1, (progress - 0.55) * 2.5));
+      ctx.globalAlpha = fadeFooter;
+      ctx.fillStyle = pal.title;
+      ctx.font = 'italic 24px "Playfair Display", Georgia, serif';
+      ctx.fillText(quoteText.slice(0, 48), W / 2, 760);
+
+      ctx.fillStyle = pal.accent;
+      ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Made with calm & gratitude in Bloom with Rysha', W / 2, 860);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawRecapCard() {
+      drawRecapFrame(1);
+    }
+
+    function downloadRecapCard() {
+      drawRecapCard();
+      const canvas = document.getElementById('recap-canvas');
+      if (!canvas) return;
+      const typeEl = document.getElementById('recap-type');
+      const link = document.createElement('a');
+      link.download = `bloom-with-rysha-${typeEl ? typeEl.value : 'month'}-recap.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Recap photo saved!');
+    }
+
+    function recordRecapVideo() {
+      const canvas = document.getElementById('recap-canvas');
+      const btn = document.getElementById('recap-video-btn');
+      const status = document.getElementById('recap-video-status');
+      if (!canvas || !window.MediaRecorder || !canvas.captureStream) {
+        showToast('Video recording is not supported on this browser. Try Chrome or save as Photo!');
+        return;
+      }
+
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const typeEl = document.getElementById('recap-type');
+        const link = document.createElement('a');
+        link.download = `bloom-with-rysha-${typeEl ? typeEl.value : 'month'}-recap.webm`;
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        if (btn) btn.disabled = false;
+        if (status) status.classList.add('hidden');
+        drawRecapFrame(1);
+        showToast('Short recap video saved! 🎬');
+      };
+
+      if (btn) btn.disabled = true;
+      if (status) status.classList.remove('hidden');
+      recorder.start();
+
+      const duration = 6000;
+      const startTime = performance.now();
+      function animateVideo(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        drawRecapFrame(p);
+        if (p < 1) {
+          requestAnimationFrame(animateVideo);
+        } else {
+          setTimeout(() => recorder.stop(), 300);
+        }
+      }
+      requestAnimationFrame(animateVideo);
     }
 
     const UPLIFTING_QUOTES = [
@@ -1010,6 +1245,13 @@
     }
 
     let currentQuoteIdx = getDailyQuoteIndex();
+
+    function renderQuotes() {
+      const q = UPLIFTING_QUOTES[currentQuoteIdx % UPLIFTING_QUOTES.length];
+      const map = [
+        ['modal-quote-text', `“${q.text}”`],
+        ['modal-quote-author', q.author],
+        ['banner-quote', `“${q.text}”`],
         ['banner-author', q.author],
         ['widget-quote-text', `“${q.text}”`],
         ['widget-quote-author', q.author],
@@ -1311,10 +1553,13 @@
       selectedCalDate = iso;
       const todoDateEl = document.getElementById('todo-date');
       if (todoDateEl) todoDateEl.value = iso;
+      const apptDateEl = document.getElementById('appt-date');
+      if (apptDateEl) apptDateEl.value = iso;
       const lbl = document.getElementById('selected-cal-date');
       if (lbl) lbl.textContent = iso;
       renderCalendar();
       renderTodos();
+      renderEvents();
     }
 
     function renderCalendar() {
@@ -1329,12 +1574,56 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const hasTodo = (state.todos || []).some(t => t.date === iso && !t.done);
+        const hasEvent = (state.appointments || []).some(a => a.date === iso);
         const isSel = iso === selectedCalDate;
         html += `<button onclick="selectCalDate('${iso}')" class="relative flex h-9 items-center justify-center rounded-xl text-xs font-semibold transition ${
           isSel ? 'bg-blush-200 text-blush-700 border border-blush-400' : 'hover:bg-sage-100 text-sage-700'
-        }">${d}${hasTodo ? '<span class="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-sage-500"></span>' : ''}</button>`;
+        }">${d}<span class="absolute bottom-1 flex gap-0.5">${hasTodo ? '<span class="h-1.5 w-1.5 rounded-full bg-sage-500"></span>' : ''}${hasEvent ? '<span class="h-1.5 w-1.5 rounded-full bg-blush-500"></span>' : ''}</span></button>`;
       }
       grid.innerHTML = html;
+    }
+
+    function renderEvents() {
+      const el = document.getElementById('event-list');
+      if (!el) return;
+      const list = (state.appointments || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      if (!list.length) {
+        el.innerHTML = `<p class="text-xs text-sage-500 sm:col-span-2">No events scheduled yet. Add an event or appointment above!</p>`;
+        return;
+      }
+      el.innerHTML = list.map(ev => `
+        <div class="flex items-start justify-between gap-2 rounded-xl border border-blush-200 bg-white/90 px-3 py-2.5 text-xs">
+          <div>
+            <p class="font-semibold text-sage-700">${escapeHtml(ev.title)}</p>
+            <p class="mt-0.5 text-[10px] font-semibold text-blush-500"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(ev.date || '')}${ev.time ? ` • <i class="fa-regular fa-clock ml-1 mr-0.5"></i>${escapeHtml(ev.time)}` : ''}</p>
+            ${ev.note ? `<p class="mt-0.5 text-[10px] text-sage-500"><i class="fa-solid fa-location-dot mr-1 text-sage-400"></i>${escapeHtml(ev.note)}</p>` : ''}
+          </div>
+          <button onclick="deleteEvent(${ev.id})" class="text-silver-400 hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+    }
+
+    const eventForm = document.getElementById('event-form');
+    if (eventForm) {
+      eventForm.addEventListener('submit', e => {
+        e.preventDefault();
+        state.appointments = state.appointments || [];
+        state.appointments.push({
+          id: Date.now(),
+          title: document.getElementById('appt-title').value.trim(),
+          date: document.getElementById('appt-date').value || selectedCalDate,
+          time: document.getElementById('appt-time').value || '',
+          note: document.getElementById('appt-note').value.trim()
+        });
+        e.target.reset();
+        const apptDateEl = document.getElementById('appt-date');
+        if (apptDateEl) apptDateEl.value = selectedCalDate;
+        saveState(); renderEvents(); renderCalendar();
+        showToast('Event added to Calendar! 📅');
+      });
+    }
+    function deleteEvent(id) {
+      state.appointments = (state.appointments || []).filter(a => a.id !== id);
+      saveState(); renderEvents(); renderCalendar();
     }
 
     function renderTodos() {
@@ -1407,34 +1696,33 @@
     let currentJournalBg = 'jbg-cream';
     let pendingJournalMedia = [];
 
+    function applyJournalStyle() {
+      const font = (document.getElementById('journal-font-select') || {}).value || "'Plus Jakarta Sans', sans-serif";
+      const color = (document.getElementById('journal-color-picker') || {}).value || '#23422E';
+      const titleEl = document.getElementById('journal-title');
+      const bodyEl = document.getElementById('journal-body');
+      if (titleEl) { titleEl.style.fontFamily = font; titleEl.style.color = color; }
+      if (bodyEl) { bodyEl.style.fontFamily = font; bodyEl.style.color = color; }
+    }
+
+    function insertJournalEmoji(emoji) {
+      const ta = document.getElementById('journal-body');
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + emoji + ta.value.slice(end);
+      ta.selectionStart = ta.selectionEnd = start + emoji.length;
+      ta.focus();
+    }
+
     function setJournalBg(bgClass) {
       currentJournalBg = bgClass;
       const card = document.getElementById('journal-editor-card');
       if (!card) return;
       card.classList.remove('jbg-cream', 'jbg-sage', 'jbg-blush', 'jbg-starlight');
       card.classList.add(bgClass);
-    }
-
-    function previewJournalMedia(event) {
-      const files = Array.from(event.target.files || []);
-      const previewEl = document.getElementById('journal-media-preview');
-      if (!previewEl) return;
-      files.forEach(file => {
-        const isVideo = file.type.startsWith('video/');
-        const reader = new FileReader();
-        reader.onload = e => {
-          const item = { type: isVideo ? 'video' : 'image', src: e.target.result };
-          pendingJournalMedia.push(item);
-          const wrap = document.createElement('button');
-          wrap.type = 'button';
-          wrap.onclick = () => openMediaLightbox(item.type, item.src);
-          wrap.className = 'relative h-16 w-16 overflow-hidden rounded-xl border border-sage-200 bg-white shadow-sm';
-          wrap.innerHTML = isVideo
-            ? `<video src="${item.src}" class="h-full w-full object-cover" muted></video>`
-            : `<img src="${item.src}" alt="preview" class="h-full w-full object-cover" />`;
-          previewEl.appendChild(wrap);
-        };
-        reader.readAsDataURL(file);
+      document.querySelectorAll('.jbg-picker-btn').forEach(btn => {
+        btn.classList.toggle('jbg-btn-active', btn.dataset.jbg === bgClass);
       });
     }
 
@@ -1634,105 +1922,6 @@
       state.achievements = (state.achievements || []).filter(a => a.id !== id);
       saveState();
       renderAchievements();
-    }
-
-    function drawRecapCard() {
-      const canvas = document.getElementById('recap-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = 720, H = 900;
-      canvas.width = W;
-      canvas.height = H;
-
-      const typeEl = document.getElementById('recap-type');
-      const isYear = typeEl && typeEl.value === 'year';
-      const now = new Date();
-      const subtitle = isYear
-        ? `${now.getFullYear()} Year-End Recap`
-        : `${now.toLocaleString(undefined, { month: 'long', year: 'numeric' })} Recap`;
-
-      // Background gradient (sage & blush botanical)
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#EAF6ED');
-      grad.addColorStop(0.5, '#FFFFFF');
-      grad.addColorStop(1, '#F9DCE5');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Soft inner border
-      ctx.strokeStyle = 'rgba(78, 154, 104, 0.35)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(32, 32, W - 64, H - 64);
-
-      // Header
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#BC6480';
-      ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('BLOOM WITH RYSHA', W / 2, 110);
-
-      ctx.fillStyle = '#2A593A';
-      ctx.font = 'bold 46px "Playfair Display", Georgia, serif';
-      ctx.fillText(subtitle, W / 2, 168);
-
-      // Compute stats
-      const journalCount = (state.journal || []).length;
-      const achCount = (state.achievements || []).length;
-      const answeredCount = (state.prayers || []).filter(p => p.answered).length;
-      const habitLogs = (state.habits || []).reduce((acc, h) => acc + Object.values(h.logs || {}).filter(Boolean).length, 0);
-
-      const stats = [
-        { label: 'Habits Completed', val: habitLogs, color: '#4E9A68' },
-        { label: 'Journal Entries', val: journalCount, color: '#3B7B51' },
-        { label: 'Achievements', val: achCount, color: '#BC6480' },
-        { label: 'Answered Prayers', val: answeredCount, color: '#D9829D' },
-      ];
-
-      // Draw 2x2 stat cards
-      const cardW = 280, cardH = 160, gap = 32;
-      const startX = (W - (cardW * 2 + gap)) / 2;
-      const startY = 240;
-
-      stats.forEach((s, idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const x = startX + col * (cardW + gap);
-        const y = startY + row * (cardH + gap);
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.fillRect(x, y, cardW, cardH);
-        ctx.strokeStyle = 'rgba(217, 130, 157, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, cardW, cardH);
-
-        ctx.fillStyle = s.color;
-        ctx.font = 'bold 58px "Playfair Display", Georgia, serif';
-        ctx.fillText(String(s.val), x + cardW / 2, y + 86);
-
-        ctx.fillStyle = '#4E6B57';
-        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(s.label, x + cardW / 2, y + 128);
-      });
-
-      // Footer quote
-      ctx.fillStyle = '#2A593A';
-      ctx.font = 'italic 24px "Playfair Display", Georgia, serif';
-      ctx.fillText('“Every small step bloomed into something beautiful.”', W / 2, 720);
-
-      ctx.fillStyle = '#BC6480';
-      ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Made with calm & gratitude in Bloom with Rysha', W / 2, 810);
-    }
-
-    function downloadRecapCard() {
-      drawRecapCard();
-      const canvas = document.getElementById('recap-canvas');
-      if (!canvas) return;
-      const typeEl = document.getElementById('recap-type');
-      const link = document.createElement('a');
-      link.download = `bloom-with-rysha-${typeEl ? typeEl.value : 'month'}-recap.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('Recap card downloaded to your device!');
     }
 
     /* =====================================================================
@@ -1977,6 +2166,7 @@
       renderQuotes();
       if (typeof renderMoney === 'function') renderMoney();
       if (typeof renderCalendar === 'function') renderCalendar();
+      if (typeof renderEvents === 'function') renderEvents();
       if (typeof renderTodos === 'function') renderTodos();
       if (typeof renderHabits === 'function') renderHabits();
       renderJournal();
