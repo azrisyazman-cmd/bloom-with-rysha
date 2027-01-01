@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bloom with Rysha" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#7ca382" />
-
+  <link rel="manifest" href="./manifest.json" />
   <!-- Custom SVG App Icon (Sage Green & Blush Pink Floral Monogram "R") -->
   <link id="pwa-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23E4F2E7'/%3E%3Cstop offset='55%25' stop-color='%237ca382'/%3E%3Cstop offset='100%25' stop-color='%234E9A68'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='46' fill='url(%23bg)'/%3E%3Ccircle cx='96' cy='96' r='68' fill='%23FDF4F7' fill-opacity='0.22'/%3E%3Cg transform='translate(96,96)'%3E%3Cellipse cx='0' cy='-46' rx='22' ry='28' fill='%23F9DCE5' opacity='0.92'/%3E%3Cellipse cx='44' cy='-14' rx='22' ry='28' transform='rotate(72 44 -14)' fill='%23F4C2D3' opacity='0.9'/%3E%3Cellipse cx='27' cy='38' rx='22' ry='28' transform='rotate(144 27 38)' fill='%23F9DCE5' opacity='0.92'/%3E%3Cellipse cx='-27' cy='38' rx='22' ry='28' transform='rotate(-144 -27 38)' fill='%23F4C2D3' opacity='0.9'/%3E%3Cellipse cx='-44' cy='-14' rx='22' ry='28' transform='rotate(-72 -44 -14)' fill='%23F9DCE5' opacity='0.92'/%3E%3Ccircle cx='0' cy='0' r='34' fill='%23FFFFFF'/%3E%3Ctext x='0' y='13' text-anchor='middle' font-family='Georgia, serif' font-size='44' font-weight='bold' fill='%232A593A'%3ER%3C/text%3E%3C/g%3E%3C/svg%3E" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23E4F2E7'/%3E%3Cstop offset='55%25' stop-color='%237ca382'/%3E%3Cstop offset='100%25' stop-color='%234E9A68'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='46' fill='url(%23bg)'/%3E%3Cg transform='translate(96,96)'%3E%3Cellipse cx='0' cy='-46' rx='22' ry='28' fill='%23F9DCE5'/%3E%3Cellipse cx='44' cy='-14' rx='22' ry='28' transform='rotate(72 44 -14)' fill='%23F4C2D3'/%3E%3Cellipse cx='27' cy='38' rx='22' ry='28' transform='rotate(144 27 38)' fill='%23F9DCE5'/%3E%3Cellipse cx='-27' cy='38' rx='22' ry='28' transform='rotate(-144 -27 38)' fill='%23F4C2D3'/%3E%3Cellipse cx='-44' cy='-14' rx='22' ry='28' transform='rotate(-72 -44 -14)' fill='%23F9DCE5'/%3E%3Ccircle cx='0' cy='0' r='34' fill='%23FFFFFF'/%3E%3Ctext x='0' y='13' text-anchor='middle' font-family='Georgia, serif' font-size='44' font-weight='bold' fill='%232A593A'%3ER%3C/text%3E%3C/g%3E%3C/svg%3E" />
@@ -1002,14 +1002,14 @@
     /* =====================================================================
        QUOTES, MODALS, TOAST, WIDGET & SPARKLES
        ===================================================================== */
-    let currentQuoteIdx = 0;
+    function getDailyQuoteIndex() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - start) / 86400000);
+      return Math.abs(dayOfYear) % UPLIFTING_QUOTES.length;
+    }
 
-    function renderQuotes() {
-      const q = UPLIFTING_QUOTES[currentQuoteIdx % UPLIFTING_QUOTES.length];
-      const map = [
-        ['modal-quote-text', `“${q.text}”`],
-        ['modal-quote-author', q.author],
-        ['banner-quote', `“${q.text}”`],
+    let currentQuoteIdx = getDailyQuoteIndex();
         ['banner-author', q.author],
         ['widget-quote-text', `“${q.text}”`],
         ['widget-quote-author', q.author],
@@ -1123,6 +1123,14 @@
             <span class="truncate font-medium">${escapeHtml(h.name)}</span>
           </button>`;
       }).join('');
+    }
+
+    function renderHome() {
+      const dateEl = document.getElementById('widget-date-label');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+      }
+      renderWidgetHabits();
     }
 
     function toggleWidgetHabit(id) {
@@ -1847,66 +1855,89 @@
     function deleteGratitude(id) { state.gratitude = state.gratitude.filter(g => g.id !== id); saveState(); renderFaith(); }
 
     /* =====================================================================
-       HOME OVERVIEW
+       MY HABITS (Add, Toggle Today, Delete & Progress Bar)
        ===================================================================== */
-    function renderHome() {
+    function renderHabits() {
+      const listEl = document.getElementById('habit-list');
+      const pctEl = document.getElementById('habit-progress-pct');
+      const barEl = document.getElementById('habit-progress-bar');
+      if (!listEl) return;
+
       const today = getTodayISO();
-      const formattedDate = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-      const homeDateEl = document.getElementById('home-date');
-      if (homeDateEl) homeDateEl.textContent = formattedDate;
-      const wDate = document.getElementById('widget-date-label');
-      if (wDate) wDate.textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+      const habits = state.habits || [];
+      const doneCount = habits.filter(h => h.logs && h.logs[today]).length;
+      const pct = habits.length ? Math.round((doneCount / habits.length) * 100) : 0;
+
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      if (!habits.length) {
+        listEl.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-sm text-sage-500">No habits yet. Add your first gentle daily habit above! 🌱</div>`;
+        return;
+      }
+
+      listEl.innerHTML = habits.map(h => {
+        const done = !!(h.logs && h.logs[today]);
+        return `
+          <div class="glass-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 transition ${done ? 'bg-sage-50/80 border-sage-300' : ''}">
+            <button onclick="toggleHabit(${h.id})" class="flex flex-1 items-center gap-3 text-left">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition ${
+                done ? 'border-sage-500 bg-sage-500 text-white' : 'border-sage-300 bg-white'
+              }">${done ? '<i class="fa-solid fa-check text-xs"></i>' : ''}</span>
+              <div>
+                <p class="text-sm font-semibold ${done ? 'text-sage-500 line-through' : 'text-sage-700'}">${escapeHtml(h.name)}</p>
+                <span class="inline-block rounded-full bg-blush-50 px-2 py-0.5 text-[10px] font-bold text-blush-600">${escapeHtml(h.category || 'Wellness')}</span>
+              </div>
+            </button>
+            <button onclick="deleteHabit(${h.id})" title="Delete habit" class="text-silver-400 hover:text-rose-500 transition">
+              <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleHabit(id) {
+      const h = (state.habits || []).find(x => x.id === id);
+      if (!h) return;
+      const today = getTodayISO();
+      h.logs = h.logs || {};
+      h.logs[today] = !h.logs[today];
+      saveState();
+      renderHabits();
       renderWidgetHabits();
-      const saved = state.savings.reduce((a, b) => a + Number(b.current), 0);
-      const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
-      const txExp = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
-      const billPaid = state.bills.filter(b => b.paid).reduce((a, b) => a + Number(b.amount), 0);
-      const homeBalEl = document.getElementById('home-balance');
-      if (homeBalEl) homeBalEl.textContent = fmtMoney(income - (txExp + billPaid));
-      const homeSavEl = document.getElementById('home-savings-mini');
-      if (homeSavEl) homeSavEl.textContent = `Total Saved: ${fmtMoney(saved)}`;
+      if (h.logs[today]) burstSparkles();
+    }
 
-      const activeTodos = state.todos.filter(t => !t.done);
-      const todayAppts = state.appointments.filter(a => a.date === today);
-      const todoCountEl = document.getElementById('home-todo-count');
-      if (todoCountEl) todoCountEl.textContent = activeTodos.length;
-      const apptCountEl = document.getElementById('home-appt-count');
-      if (apptCountEl) apptCountEl.textContent = `${todayAppts.length} appointment${todayAppts.length === 1 ? '' : 's'} today`;
+    function deleteHabit(id) {
+      state.habits = (state.habits || []).filter(h => h.id !== id);
+      saveState();
+      renderHabits();
+      renderWidgetHabits();
+      showToast('Habit removed.');
+    }
 
-      const ansCountEl = document.getElementById('home-answered-count');
-      if (ansCountEl) ansCountEl.textContent = state.prayers.filter(p => p.answered).length;
-      const reqCountEl = document.getElementById('home-requests-count');
-      if (reqCountEl) reqCountEl.textContent = `${state.prayers.filter(p => !p.answered).length} active prayer requests`;
+    const habitForm = document.getElementById('habit-form');
+    if (habitForm) {
+      habitForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const nameInput = document.getElementById('habit-name');
+        const catInput = document.getElementById('habit-category');
+        const name = nameInput ? nameInput.value.trim() : '';
+        if (!name) return;
 
-      const todayApptsEl = document.getElementById('home-today-appts');
-      if (todayApptsEl) {
-        todayApptsEl.innerHTML = todayAppts.length
-          ? todayAppts.slice(0, 3).map(a => `<div class="rounded-lg bg-white px-3 py-2 text-xs"><strong class="text-gold-deep">${a.time || 'All day'}</strong> — ${escapeHtml(a.title)}</div>`).join('')
-          : `<p class="text-xs text-sage-500">Nothing scheduled today — enjoy the calm.</p>`;
-      }
-
-      const todayTodosEl = document.getElementById('home-today-todos');
-      if (todayTodosEl) {
-        todayTodosEl.innerHTML = activeTodos.length
-          ? activeTodos.slice(0, 3).map(t => `<div class="rounded-lg bg-white px-3 py-2 text-xs text-sage-700">• ${escapeHtml(t.text)}</div>`).join('')
-          : `<p class="text-xs text-sage-500">All caught up on your tasks!</p>`;
-      }
-
-      const verse = state.verses[0];
-      if (verse) {
-        const vTextEl = document.getElementById('home-verse-text');
-        if (vTextEl) vTextEl.textContent = `“${verse.text}”`;
-        const vRefEl = document.getElementById('home-verse-ref');
-        if (vRefEl) vRefEl.textContent = verse.ref;
-      }
-
-      const latestJ = state.journal[0];
-      const journalSnippetEl = document.getElementById('home-journal-snippet');
-      if (journalSnippetEl) {
-        journalSnippetEl.innerHTML = latestJ
-          ? `<p class="font-serif font-bold text-sage-700">${escapeHtml(latestJ.title)}</p><p class="mt-1 line-clamp-2 text-xs">${escapeHtml(latestJ.body)}</p>`
-          : `<p class="text-xs">You haven't written an entry yet. Click above to start.</p>`;
-      }
+        state.habits = state.habits || [];
+        state.habits.push({
+          id: Date.now(),
+          name,
+          category: catInput ? catInput.value : 'Wellness',
+          logs: {}
+        });
+        e.target.reset();
+        saveState();
+        renderHabits();
+        renderWidgetHabits();
+        showToast('New habit added! 🌱');
+      });
     }
 
     /* Security helper */
@@ -1915,36 +1946,9 @@
     }
 
     /* =====================================================================
-       INIT & DYNAMIC PWA MANIFEST
+       INIT
        ===================================================================== */
-    function injectPWAManifest() {
-      try {
-        const iconUrl = document.getElementById('pwa-icon').getAttribute('href');
-        const manifest = {
-          name: 'Bloom with Rysha',
-          short_name: 'Bloom',
-          description: 'Your little corner of calm & growth — money, planner, habits, journal & faith.',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#F3F9F4',
-          theme_color: '#7ca382',
-          icons: [
-            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = manifestUrl;
-        document.head.appendChild(link);
-      } catch (e) {}
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-      injectPWAManifest();
-
       // Wire up Desktop Sidebar & Mobile Bottom Navigation buttons
       document.querySelectorAll('.nav-btn, .nav-btn-mob').forEach(btn => {
         btn.addEventListener('click', () => {
